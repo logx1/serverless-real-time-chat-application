@@ -4,6 +4,41 @@ This is a serverless real-time chat application built using AWS components. The 
 
 ## Architecture
 
+```text
+       +-------------------------------------------------+
+       |         API Gateway (WebSockets API)            |
+       |  Routes: $connect, $disconnect, setName, etc.   |
+       +-----------------------+-------------------------+
+                               |
+                               | (API Proxy Integration)
+                               v
+                     +-------------------+
+                     |    ChatHandler    |
+                     |     (Lambda)      |
+                     +---------+---------+
+                               |
+             +-----------------+-----------------+
+             |                                   |
+             v                                   v
+   +-------------------+               +-------------------+
+   | ActiveConnections |               |   ChatLogQueue    |
+   |    (DynamoDB)     |               |      (SQS)        |
+   +-------------------+               +---------+---------+
+                                                 |
+                                                 v
+                                       +-------------------+
+                                       |   ChatArchiver    |
+                                       |     (Lambda)      |
+                                       +---------+---------+
+                                                 |
+                                                 v
+                                       +-------------------+
+                                       |    ChatHistory    |
+                                       |    (DynamoDB)     |
+                                       +-------------------+
+```
+
+
 The project leverages a serverless architecture to ensure high availability, scalability, and ease of deployment.
 
 - **API Gateway (WebSockets):** Handles real-time, persistent bidirectional communication with clients.
